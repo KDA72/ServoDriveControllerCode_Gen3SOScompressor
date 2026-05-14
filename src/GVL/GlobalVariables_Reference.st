@@ -126,6 +126,10 @@
                                                           default -5.0 mm). Adjust if RetractDist changes so the
                                                           soft limit stays bracketed by 0 and the switch. *)
 
+     (* Position error tolerance - keep the target position reasonably close to the actual position *)
+     G_cfgPosCommandDeviationLimit : LREAL := 0.1     (* maximum deviation of the target position from the actual 
+                                                          position (mm) *)
+
      (* Piston exit guard margin *)
      G_cfgPosExitGuardMargin   : LREAL := 20.0        (* Safety margin above cylinder entry (mm). Position
                                                           within this band of G_cfgPosCylinderEntry triggers
