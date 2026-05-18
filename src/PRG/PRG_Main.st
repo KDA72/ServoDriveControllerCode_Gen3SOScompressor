@@ -655,7 +655,16 @@ ELSIF G_sysCurrentState = E_SystemState#ST_VELOCITY_CTRL THEN
 ELSIF G_sysCurrentState = E_SystemState#ST_TORQUE_CTRL THEN
     G_cmdDirectControl.Enable := TRUE;
     G_cmdDirectControl.ControlMode := Y_ControlMode#TorqueVLMode;
-    G_cmdDirectControl.Velocity := stCurrentLimits.VelMax;
+    (* TorqueVLMode uses Velocity as a signed velocity limiter. Keep it at
+       zero around neutral torque so entering torque mode does not issue an
+       immediate positive speed command. *)
+    IF G_sysCommandedTorque > LREAL#1.0 THEN
+        G_cmdDirectControl.Velocity := stCurrentLimits.VelMax;
+    ELSIF G_sysCommandedTorque < -LREAL#1.0 THEN
+        G_cmdDirectControl.Velocity := -stCurrentLimits.VelMax;
+    ELSE
+        G_cmdDirectControl.Velocity := LREAL#0.0;
+    END_IF;
     G_cmdDirectControl.Torque := G_sysCommandedTorque;
 
 ELSIF G_sysCurrentState = E_SystemState#ST_HOLD_POSITION THEN
