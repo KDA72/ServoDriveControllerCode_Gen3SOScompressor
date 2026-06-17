@@ -257,8 +257,8 @@ ELSIF G_sysCurrentState = E_SystemState#ST_BRAKE_RELEASE THEN
                 G_sysCurrentState := E_SystemState#ST_POSITION_CTRL;
             ELSIF eTargetMode = E_OperatingMode#MODE_VELOCITY THEN
                 G_sysCurrentState := E_SystemState#ST_VELOCITY_CTRL;
-            ELSIF eTargetMode = E_OperatingMode#MODE_TORQUE THEN
-                G_sysCurrentState := E_SystemState#ST_TORQUE_CTRL;
+            ELSIF eTargetMode = E_OperatingMode#MODE_PRESSURE THEN
+                G_sysCurrentState := E_SystemState#ST_PRESSURE_CTRL;
             ELSIF eTargetMode = E_OperatingMode#MODE_GO_HOME THEN
                 G_sysCurrentState := E_SystemState#ST_GO_HOME;
             ELSIF eTargetMode = E_OperatingMode#MODE_HOME_LIMIT THEN
@@ -296,7 +296,7 @@ ELSIF G_sysCurrentState = E_SystemState#ST_BRAKE_HOLD THEN
                 ELSIF eTargetMode = E_OperatingMode#MODE_BRAKE_HOLD THEN
                     ;
 
-                ELSIF eTargetMode = E_OperatingMode#MODE_POSITION OR eTargetMode = E_OperatingMode#MODE_VELOCITY OR eTargetMode = E_OperatingMode#MODE_TORQUE OR
+                ELSIF eTargetMode = E_OperatingMode#MODE_POSITION OR eTargetMode = E_OperatingMode#MODE_VELOCITY OR eTargetMode = E_OperatingMode#MODE_PRESSURE OR
                       eTargetMode = E_OperatingMode#MODE_GO_HOME OR eTargetMode = E_OperatingMode#MODE_HOME_LIMIT THEN
                     G_sysCurrentState := E_SystemState#ST_BRAKE_RELEASE;
                 END_IF;
@@ -351,18 +351,18 @@ ELSIF G_sysCurrentState = E_SystemState#ST_VELOCITY_CTRL THEN
         END_IF;
 
 
-ELSIF G_sysCurrentState = E_SystemState#ST_TORQUE_CTRL THEN
+ELSIF G_sysCurrentState = E_SystemState#ST_PRESSURE_CTRL THEN
 
         IF bEnterState THEN
-            G_sysConfirmedMode := E_OperatingMode#MODE_TORQUE;
+            G_sysConfirmedMode := E_OperatingMode#MODE_PRESSURE;
             stCurrentLimits.TorqueMax := G_cfgTorqueLimitMax;
-            stCurrentLimits.VelMax := G_cfgVelLimitMax;
+            stCurrentLimits.VelMax := G_cfgPressureVelLimitMax;
         END_IF;
 
-        G_sysCommandedTorque := fbAnalogProc.ScaledTorque;
-        G_sysCommandedTorque := LIMIT(-stCurrentLimits.TorqueMax,
-                                    G_sysCommandedTorque,
-                                    stCurrentLimits.TorqueMax);
+        G_sysCommandedVelocity := fbAnalogProc.ScaledPressureVelocity;
+        G_sysCommandedVelocity := LIMIT(-stCurrentLimits.VelMax,
+                                    G_sysCommandedVelocity,
+                                    stCurrentLimits.VelMax);
 
         G_doInMotion := ABS(G_sysActualVelocity) > G_cfgInMotionVelThreshold;
 
@@ -474,8 +474,8 @@ ELSIF G_sysCurrentState = E_SystemState#ST_HOLD_POSITION THEN
                     G_sysCurrentState := E_SystemState#ST_POSITION_CTRL;
                 ELSIF eTargetMode = E_OperatingMode#MODE_VELOCITY THEN
                     G_sysCurrentState := E_SystemState#ST_VELOCITY_CTRL;
-                ELSIF eTargetMode = E_OperatingMode#MODE_TORQUE THEN
-                    G_sysCurrentState := E_SystemState#ST_TORQUE_CTRL;
+                ELSIF eTargetMode = E_OperatingMode#MODE_PRESSURE THEN
+                    G_sysCurrentState := E_SystemState#ST_PRESSURE_CTRL;
                 ELSIF eTargetMode = E_OperatingMode#MODE_GO_HOME THEN
                     G_sysCurrentState := E_SystemState#ST_GO_HOME;
                 ELSIF eTargetMode = E_OperatingMode#MODE_HOME_LIMIT THEN
@@ -784,7 +784,7 @@ IF (G_sysCurrentState = E_SystemState#ST_DRIVE_ENABLE) OR
    (G_sysCurrentState = E_SystemState#ST_BRAKE_HOLD) OR
    (G_sysCurrentState = E_SystemState#ST_POSITION_CTRL) OR
    (G_sysCurrentState = E_SystemState#ST_VELOCITY_CTRL) OR
-   (G_sysCurrentState = E_SystemState#ST_TORQUE_CTRL) OR
+   (G_sysCurrentState = E_SystemState#ST_PRESSURE_CTRL) OR
    (G_sysCurrentState = E_SystemState#ST_GO_HOME) OR
    (G_sysCurrentState = E_SystemState#ST_HOME_LIMIT) OR
    (G_sysCurrentState = E_SystemState#ST_HOME_COMPLETE) OR
@@ -819,11 +819,11 @@ ELSIF G_sysCurrentState = E_SystemState#ST_VELOCITY_CTRL THEN
     G_cmdDirectControl.Velocity := G_sysCommandedVelocity;
     G_cmdDirectControl.Torque := stCurrentLimits.TorqueMax;
 
-ELSIF G_sysCurrentState = E_SystemState#ST_TORQUE_CTRL THEN
+ELSIF G_sysCurrentState = E_SystemState#ST_PRESSURE_CTRL THEN
     G_cmdDirectControl.Enable := TRUE;
-    G_cmdDirectControl.ControlMode := Y_ControlMode#TorqueVLMode;
-    G_cmdDirectControl.Velocity := stCurrentLimits.VelMax;
-    G_cmdDirectControl.Torque := G_sysCommandedTorque;
+    G_cmdDirectControl.ControlMode := Y_ControlMode#VelocityTLMode;
+    G_cmdDirectControl.Velocity := G_sysCommandedVelocity;
+    G_cmdDirectControl.Torque := stCurrentLimits.TorqueMax;
 
 ELSIF G_sysCurrentState = E_SystemState#ST_RECOVERY_POSITION THEN
     G_cmdDirectControl.Enable := TRUE;
@@ -894,6 +894,8 @@ fbAnalogProc(
     Stage2VoltMax := G_cfgPosMapStage2VoltMax,
     VelMin := G_cfgAnalogVelMin,
     VelMax := G_cfgAnalogVelMax,
+    PressureVelMin := G_cfgAnalogPressureVelMin,
+    PressureVelMax := G_cfgAnalogPressureVelMax,
     TorqueMin := G_cfgAnalogTorqueMin,
     TorqueMax := G_cfgAnalogTorqueMax
 );

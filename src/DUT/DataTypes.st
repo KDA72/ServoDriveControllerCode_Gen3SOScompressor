@@ -37,7 +37,7 @@ TYPE
       MODE_BRAKE_HOLD,         (* implicit 1 - 001: Brake Hold - Drive ON, brake engaged *)
       MODE_POSITION,           (* implicit 2 - 010: Position Control - Analog reference *)
       MODE_VELOCITY,           (* implicit 3 - 011: Velocity Control - Analog reference *)
-      MODE_TORQUE,             (* implicit 4 - 100: Torque Control - Analog reference *)
+      MODE_PRESSURE,             (* implicit 4 - 100: Torque Control - Analog reference *)
       MODE_GO_HOME,            (* implicit 5 - 101: Go Home - Move to home position *)
       MODE_HOME_LIMIT,         (* implicit 6 - 110: Home to Negative Overtravel Switch (reference) *)
       MODE_RESERVED_111        (* implicit 7 - 111: Reserved (legacy EOT homing slot) *)
@@ -97,7 +97,7 @@ TYPE
       ST_BRAKE_HOLD,           (* Mode 001: Drive ON, brake engaged *)
       ST_POSITION_CTRL,        (* Mode 010: Position control active *)
       ST_VELOCITY_CTRL,        (* Mode 011: Velocity control active *)
-      ST_TORQUE_CTRL,          (* Mode 100: Torque control active *)
+      ST_PRESSURE_CTRL,        (* Mode 100: Pressure control active *)
       ST_GO_HOME,              (* Mode 101: Moving to home position *)
 
       (* Homing States *)

@@ -24,4 +24,4 @@
 Result := (Mode = E_OperatingMode#MODE_BRAKE_HOLD) OR
           (Mode = E_OperatingMode#MODE_POSITION) OR
           (Mode = E_OperatingMode#MODE_VELOCITY) OR
-          (Mode = E_OperatingMode#MODE_TORQUE);
+          (Mode = E_OperatingMode#MODE_PRESSURE);

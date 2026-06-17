@@ -137,6 +137,7 @@
         ======================================================================== *)
 
      G_cfgVelLimitMax          : LREAL := 7.0         (* Maximum velocity limit *)
+     G_cfgPressureVelLimitMax  : LREAL := 1.0         (* Maximum velocity limit in pressure control mode *)
      G_cfgVelLimitNormal       : LREAL := 3.0         (* Normal operating velocity *)
 
 
@@ -147,8 +148,8 @@
         Velocity/Position; zero values leave the servo unable to move.
         ======================================================================== *)
 
-     G_cfgDirectCtrlAccel      : LREAL := 5.0         (* Accel for Y_DirectControl operating modes (mm/s^2) *)
-     G_cfgDirectCtrlDecel      : LREAL := 5.0         (* Decel for Y_DirectControl operating modes (mm/s^2) *)
+     G_cfgDirectCtrlAccel      : LREAL := 0.5         (* Accel for Y_DirectControl operating modes (mm/s^2) *)
+     G_cfgDirectCtrlDecel      : LREAL := 0.5         (* Decel for Y_DirectControl operating modes (mm/s^2) *)
 
 
      (* ========================================================================
@@ -158,7 +159,7 @@
 
      G_cfgTorqueLimitMax       : LREAL := 110.0       (* Maximum torque limit *)
      G_cfgTorqueLimitNormal    : LREAL := 100.0       (* Normal operating torque *)
-     G_cfgTorqueStallThreshold : LREAL := 20.0        (* Torque threshold for piston exit guard *)
+     G_cfgTorqueStallThreshold : LREAL := 60.0        (* Torque threshold for piston exit guard *)
 
 
      (* ========================================================================
@@ -172,6 +173,8 @@
      (* Velocity reference scaling (Mode 011) *)
      G_cfgAnalogVelMin         : LREAL := -100.0      (* Velocity at -10V (mm/s) *)
      G_cfgAnalogVelMax         : LREAL := 100.0       (* Velocity at +10V (mm/s) *)
+     G_cfgAnalogPressureVelMin : LREAL := -1.0
+     G_cfgAnalogPressureVelMax : LREAL := 1.0
 
      (* Torque reference scaling (Mode 100) *)
      G_cfgAnalogTorqueMin      : LREAL := -100.0      (* Torque at -10V (%) *)
@@ -191,6 +194,14 @@
      G_cfgPosMapStage2PosMax   : LREAL := 305.0       (* Stage 2 position end (mm) *)
      G_cfgPosMapStage2VoltMax  : LREAL := 10.0        (* Stage 2 voltage end (V) *)
 
+     (* Fine two-stage position mapping (used when in pressure control mode) *)
+     G_cfgFinePosMapStage1PosMin   : LREAL := 0.0         (* Stage 1 position start (mm) *)
+     G_cfgFinePosMapStage1VoltMin  : LREAL := -10.0       (* Stage 1 voltage start (V) *)
+     G_cfgFinePosMapStage1VoltMax  : LREAL := -9.0        (* Stage 1 voltage end (V) *)
+     G_cfgFinePosMapTransitionPos  : LREAL := 350.0       (* Position at stage boundary (mm) *)
+     G_cfgFinePosMapTransitionVolt : LREAL := -9.0        (* Voltage at stage boundary (V) *)
+     G_cfgFinePosMapStage2PosMax   : LREAL := 365.0       (* Stage 2 position end (mm) *)
+     G_cfgFinePosMapStage2VoltMax  : LREAL := 10.0        (* Stage 2 voltage end (V) *)
 
      (* ========================================================================
         TIMING PARAMETERS
@@ -278,7 +289,7 @@
                                     piston is leaving the cylinder bore; the exit
                                     guard monitors torque/velocity here.
    - G_cfgPosMapTransitionPos     : Analog-scaling stage boundary (200 mm).
-   - G_cfgPosSoftLimitMax (305 mm): Software ceiling; end-of-stroke in compression
+   - G_cfgPosSoftLimitMax (365 mm): Software ceiling; end-of-stroke in compression
                                     direction.
 
    VAR_GLOBAL

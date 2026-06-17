@@ -36,11 +36,14 @@
        Stage2VoltMax       : LREAL            (* Stage 2 voltage end (V)
        VelMin              : LREAL            (* Velocity at -10V (mm/s)
        VelMax              : LREAL            (* Velocity at +10V (mm/s)
+       PressureVelMin      : LREAL
+       PressureVelMax      : LREAL
        TorqueMin           : LREAL            (* Torque at -10V (%)
        TorqueMax           : LREAL            (* Torque at +10V (%)
      VAR_OUTPUT:
        ScaledPosition      : LREAL            (* Scaled position reference (mm)
        ScaledVelocity      : LREAL            (* Scaled velocity reference (mm/s)
+       ScaledPressureVelocity : LREAL
        ScaledTorque        : LREAL            (* Scaled torque reference (%)
        ActiveReference     : LREAL            (* Currently active reference value
        NormalizedInput     : LREAL            (* Input normalized to 0.0-1.0 range
@@ -79,6 +82,7 @@ NormalizedInput := rNormalized;
 
 (* Scale velocity and torque (simple linear mapping) *)
 ScaledVelocity := VelMin + (rNormalized * (VelMax - VelMin));
+ScaledPressureVelocity := PressureVelMin + (rNormalized * (PressureVelMax - PressureVelMin));
 ScaledTorque := TorqueMin + (rNormalized * (TorqueMax - TorqueMin));
 
 (* Scale position using two-stage mapping (inverse of FB_PositionMapping) *)
@@ -128,8 +132,8 @@ IF CurrentMode = E_OperatingMode#MODE_POSITION THEN
 ELSIF CurrentMode = E_OperatingMode#MODE_VELOCITY THEN
     ActiveReference := ScaledVelocity;
 
-ELSIF CurrentMode = E_OperatingMode#MODE_TORQUE THEN
-    ActiveReference := ScaledTorque;
+ELSIF CurrentMode = E_OperatingMode#MODE_PRESSURE THEN
+    ActiveReference := ScaledPressureVelocity;
 
 ELSE
     ActiveReference := LREAL#0.0;

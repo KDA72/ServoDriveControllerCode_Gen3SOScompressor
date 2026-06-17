@@ -77,7 +77,7 @@ END_IF;
 (* Check if in a motion state *)
 bInMotionState := (CurrentState = E_SystemState#ST_POSITION_CTRL) OR
                   (CurrentState = E_SystemState#ST_VELOCITY_CTRL) OR
-                  (CurrentState = E_SystemState#ST_TORQUE_CTRL) OR
+                  (CurrentState = E_SystemState#ST_PRESSURE_CTRL) OR
                   (CurrentState = E_SystemState#ST_GO_HOME) OR
                   (CurrentState = E_SystemState#ST_HOLD_POSITION);
 
